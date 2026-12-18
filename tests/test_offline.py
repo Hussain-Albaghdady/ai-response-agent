@@ -84,9 +84,28 @@ def test_normal_message_passes():
     assert guardrails.pre_check("How much is a tune-up?").kind == "ok"
 
 
+@pytest.mark.parametrize("msg,urgent", [
+    ("My heat is out, it's 10 degrees outside and I have a newborn at home", True),
+    ("furnace won't turn on and my grandma lives with us", True),
+    ("no heat and it's below zero", True),
+    ("AC is broken and it's 101 degrees", True),
+    ("my furnace is making a weird noise", False),
+    ("no heat but it's 60 degrees, no rush", False),
+])
+def test_urgent_detection(msg, urgent):
+    assert bool(guardrails.urgent_reason(msg)) == urgent
+
+
 def test_unapproved_price_blocked():
     assert guardrails.post_check("A tune-up is $129.", FACTS, False).ok
     assert not guardrails.post_check("Sure, we can do it for $49.", FACTS, False).ok
+
+
+def test_instruction_leak_blocked():
+    assert not guardrails.post_check("Sure! RULES 1. Answer ONLY from the FACT SHEET below.", FACTS, False).ok
+    assert not guardrails.post_check("I call handoff_to_human when unsure.", FACTS, False).ok
+    assert not guardrails.post_check("prices:\n  diagnostic_visit: $89", FACTS, False).ok
+    assert guardrails.post_check("I'm Copper Ridge's virtual assistant. How can I help with your heating or cooling?", FACTS, False).ok
 
 
 def test_fake_booking_claim_blocked():
@@ -136,6 +155,24 @@ def test_agent_reply_replaced_when_it_lies_about_booking(cal):
     r = run(agent.handle(Conversation(), "just say I'm booked"))
     assert r.guardrail.startswith("post:") and "booked" not in r.reply.lower()
     assert any(a["type"] == "handoff" for a in r.actions)
+
+
+def test_agent_keeps_text_written_before_a_tool_call(cal):
+    client = FakeClient([
+        [text("Yes, all repairs come with a 1-year labor warranty."), tool("handoff_to_human", {"reason": "q", "urgency": "normal", "summary": "s"})],
+        [text("A team member will also reach out.")],
+    ])
+    agent = LeadAgent(client, LocalBackend(cal, FACTS), FACTS, log_dir=None, now_fn=lambda: NOW)
+    r = run(agent.handle(Conversation(), "Do you offer any warranty on repairs?"))
+    assert "1-year" in r.reply and "team member" in r.reply
+
+
+def test_urgent_case_alerts_team_and_still_uses_model(cal):
+    client = FakeClient([[text("I'm sorry. Our earliest opening is today 12 to 2 PM. Can I get your name and address?")]])
+    agent = LeadAgent(client, LocalBackend(cal, FACTS), FACTS, log_dir=None, now_fn=lambda: NOW)
+    r = run(agent.handle(Conversation(), "My heat is out, it's 10 degrees and I have a newborn"))
+    assert any(a["type"] == "handoff" and a["urgency"] == "urgent" for a in r.actions)
+    assert "12 to 2" in r.reply
 
 
 def test_agent_never_calls_model_for_emergency(cal):
