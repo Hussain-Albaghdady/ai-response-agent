@@ -1,0 +1,55 @@
+# Client-approved fact sheet. The agent may ONLY answer from what is written here.
+# The business owner reviews and signs off on this file before go-live.
+
+business:
+  name: Copper Ridge Heating & Air
+  type: Residential heating and air conditioning (HVAC) service, repair, and installation
+  phone: (555) 010-4477
+  email: service@copperridge.example
+  licensed_and_insured: Yes, fully licensed and insured.
+  residential_only: We only work on homes (residential). We do not do commercial buildings.
+
+service_area:
+  towns: [Springfield, Riverton, Oak Hill, Maple Grove]
+  outside_area: We do not serve towns outside this list.
+
+hours:
+  weekdays: Monday to Friday, 8:00 AM to 6:00 PM
+  saturday: Saturday, 9:00 AM to 1:00 PM
+  sunday: Closed on Sunday
+  after_hours: We do not offer after-hours or 24/7 service. After hours, leave a voicemail at (555) 010-4477. Voicemail is checked starting at 7:00 AM on business days.
+
+appointments:
+  window: Visits are booked in 2-hour arrival windows. The technician calls about 30 minutes before arriving.
+  cancellation: Cancel or reschedule with at least 24 hours notice at no charge. Our team handles cancellations and reschedules by phone or email.
+
+services_offered:
+  - Furnace repair and maintenance
+  - Air conditioner repair and maintenance
+  - Heat pump repair and maintenance
+  - Thermostat replacement
+  - New furnace, air conditioner, and heat pump installation
+  - We service all major brands.
+
+services_not_offered:
+  - Plumbing (leaks, water heaters, drains)
+  - Electrical work outside of HVAC equipment (panels, outlets, wiring)
+  - Commercial buildings
+
+prices:
+  diagnostic_visit: $89 per visit. The $89 diagnostic fee is waived if you approve the repair during the same visit.
+  ac_tune_up: $129
+  furnace_tune_up: $129
+  maintenance_plan: $199 per year. Includes 2 tune-ups (one heating, one cooling), 15% off repairs, and priority scheduling.
+  repairs: Repair prices depend on the problem. The technician gives a written quote before any repair work starts.
+  new_system_installation: Free in-home estimate. We do not quote installation prices by chat or email.
+
+payment:
+  methods: Cash, check, and all major credit cards.
+  financing: Financing is available for new system installations. Details are covered at the free estimate.
+
+warranty:
+  repairs: 1-year labor warranty on all repairs.
+
+safety:
+  gas_or_carbon_monoxide: If you smell gas or a carbon monoxide alarm is going off, leave the home right away and call 911 or your gas company from outside.
